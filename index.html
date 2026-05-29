@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic-Tac-Toe</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff;
+  }
+  h1 { margin: 0 0 10px; letter-spacing: 2px; }
+  #status { font-size: 1.3rem; margin: 14px 0; height: 1.4em; }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    grid-template-rows: repeat(3, 100px);
+    gap: 8px;
+  }
+  .cell {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: 12px;
+    font-size: 3rem;
+    font-weight: bold;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+  }
+  .cell:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); }
+  .cell:active:not(:disabled) { transform: scale(0.95); }
+  .cell.x { color: #ffd166; }
+  .cell.o { color: #06d6a0; }
+  .cell.win { background: rgba(255, 255, 255, 0.4); }
+  .cell:disabled { cursor: default; }
+  #reset {
+    margin-top: 20px;
+    padding: 10px 24px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    background: #ffd166;
+    color: #1e3c72;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #reset:hover { background: #ffdd85; }
+</style>
+</head>
+<body>
+  <h1>TIC-TAC-TOE</h1>
+  <div id="status">Player X's turn</div>
+  <div id="board"></div>
+  <button id="reset">New Game</button>
+
+<script>
+  const WINS = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  const boardEl = document.getElementById("board");
+  const statusEl = document.getElementById("status");
+  const resetEl = document.getElementById("reset");
+
+  let cells = Array(9).fill("");
+  let current = "X";
+  let over = false;
+  const buttons = [];
+
+  for (let i = 0; i < 9; i++) {
+    const btn = document.createElement("button");
+    btn.className = "cell";
+    btn.addEventListener("click", () => move(i));
+    boardEl.appendChild(btn);
+    buttons.push(btn);
+  }
+
+  function move(i) {
+    if (over || cells[i]) return;
+    cells[i] = current;
+    buttons[i].textContent = current;
+    buttons[i].classList.add(current.toLowerCase());
+
+    const winLine = getWin(current);
+    if (winLine) {
+      over = true;
+      statusEl.textContent = `Player ${current} wins!`;
+      winLine.forEach(idx => buttons[idx].classList.add("win"));
+      disableAll();
+      return;
+    }
+    if (cells.every(c => c)) {
+      over = true;
+      statusEl.textContent = "It's a draw!";
+      return;
+    }
+    current = current === "X" ? "O" : "X";
+    statusEl.textContent = `Player ${current}'s turn`;
+  }
+
+  function getWin(player) {
+    return WINS.find(line => line.every(idx => cells[idx] === player)) || null;
+  }
+
+  function disableAll() {
+    buttons.forEach(b => b.disabled = true);
+  }
+
+  function reset() {
+    cells = Array(9).fill("");
+    current = "X";
+    over = false;
+    buttons.forEach(b => {
+      b.textContent = "";
+      b.disabled = false;
+      b.className = "cell";
+    });
+    statusEl.textContent = "Player X's turn";
+  }
+
+  resetEl.addEventListener("click", reset);
+</script>
+</body>
+</html>
